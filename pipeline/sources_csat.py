@@ -31,6 +31,7 @@ import pandas as pd
 
 from config import DADOS_FONTE_DIR
 from fetch_indecx import fetch_and_save
+from filtro_posmed import filtrar_posmed
 from fonte_typeform import carregar_linhas, rows_do_typeform
 from mesclar import mesclar_por_id, rotular_pendentes
 from transform_csat import (
@@ -82,6 +83,11 @@ try:
             data_itens = mesclar_por_id(ant_itens, data_itens, "db-id")
             data_fb = mesclar_por_id(ant_fb, data_fb, "db_id")
             saida["mesclar"] = True
+        # Só Pós-Med (mesma lista do csat): depois da mescla, para limpar também o histórico.
+        data_geral, data_itens, data_fb, fora = filtrar_posmed(data_geral, data_itens, data_fb)
+        if fora:
+            cursos = ", ".join(f"{n}x {c}" for c, n in sorted(fora.items()))
+            warnings.append(f"Filtro Pós-Med: {sum(fora.values())} resposta(s) removida(s): {cursos}.")
         saida.update({
             "arquivo": xlsx.name if xlsx is not None else "(só Typeform)",
             "warnings": warnings,
