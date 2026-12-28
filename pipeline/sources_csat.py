@@ -32,6 +32,7 @@ import pandas as pd
 from config import DADOS_FONTE_DIR
 from fetch_indecx import fetch_and_save
 from filtro_posmed import filtrar_posmed
+from identificacao import limpar_identificacao
 from fonte_typeform import carregar_linhas, rows_do_typeform
 from mesclar import mesclar_por_id, rotular_pendentes
 from transform_csat import (
@@ -88,6 +89,9 @@ try:
         if fora:
             cursos = ", ".join(f"{n}x {c}" for c, n in sorted(fora.items()))
             warnings.append(f"Filtro Pós-Med: {sum(fora.values())} resposta(s) removida(s): {cursos}.")
+        data_fb, protegidos = limpar_identificacao(data_fb)
+        if protegidos:
+            warnings.append(f"Identificação: {protegidos} comentário(s) com e-mail/CPF/telefone protegido(s).")
         saida.update({
             "arquivo": xlsx.name if xlsx is not None else "(só Typeform)",
             "warnings": warnings,
